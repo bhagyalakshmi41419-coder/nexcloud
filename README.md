@@ -57,7 +57,7 @@ Requirements: Node.js 20+ and PostgreSQL.
 7. Check `GET /api/health`.
 8. Run automated tests with `npm test`.
 
-GitHub Actions runs `npm install` and `npm test` on pushes and pull requests. The current automated suite has passed 4 tests; this does not replace browser, database integration, deployment, or security testing.
+GitHub Actions runs `npm install` and `npm test` on pushes and pull requests. The latest verified GitHub Actions run passed all 10 automated tests (0 failures), including JavaScript syntax checks. This does not replace browser, database integration, deployment, or security testing.
 
 ## Security principles
 
