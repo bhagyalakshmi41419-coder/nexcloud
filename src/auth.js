@@ -226,5 +226,5 @@ export function createAuthRouter({ pool, env = process.env }) {
     }
   });
 
-  return { router, requireAuth, requireCsrf };
+  return { router, requireAuth, requireCsrf, requireOrigin };
 }
