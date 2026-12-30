@@ -4,12 +4,34 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import pg from "pg";
+import { z } from "zod";
 
 const { Pool } = pg;
 const app = express();
 import { createAuthRouter } from "./auth.js";
 const port = Number(process.env.PORT || 4000);
 const isProduction = process.env.NODE_ENV === "production";
+const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+
+if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 3) {
+  throw new Error("TRUST_PROXY_HOPS must be an integer between 0 and 3");
+}
+app.set("trust proxy", trustProxyHops);
+
+if (isProduction) {
+  if (!process.env.APP_ORIGIN) {
+    throw new Error("APP_ORIGIN is required in production");
+  }
+  let configuredOrigin;
+  try {
+    configuredOrigin = new URL(process.env.APP_ORIGIN);
+  } catch {
+    throw new Error("APP_ORIGIN must be a valid HTTPS origin");
+  }
+  if (configuredOrigin.protocol !== "https:" || configuredOrigin.origin !== process.env.APP_ORIGIN) {
+    throw new Error("APP_ORIGIN must be an exact HTTPS origin without a trailing slash");
+  }
+}
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is required");
@@ -68,13 +90,14 @@ app.get("/api/projects", auth.requireAuth, async (req, res, next) => {
   }
 });
 
-app.post("/api/projects", auth.requireAuth, auth.requireCsrf, async (req, res, next) => {
+const projectSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  description: z.string().trim().max(500).default("")
+}).strict();
+
+app.post("/api/projects", auth.requireAuth, auth.requireOrigin, auth.requireCsrf, async (req, res, next) => {
   try {
-    const { z } = await import("zod");
-    const parsed = z.object({
-      name: z.string().trim().min(1).max(80),
-      description: z.string().trim().max(500).default("")
-    }).strict().safeParse(req.body);
+    const parsed = projectSchema.safeParse(req.body);
 
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid project details" });
