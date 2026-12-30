@@ -215,6 +215,29 @@ export function createAuthRouter({ pool, env = process.env }) {
     res.json({ user: req.user });
   });
 
+  router.delete("/auth/account", requireAuth, requireOrigin, requireCsrf, async (req, res, next) => {
+    try {
+      const deleted = await pool.query(
+        "DELETE FROM users WHERE id = $1 RETURNING id",
+        [req.user.id]
+      );
+      if (deleted.rowCount === 0) {
+        clearSession(res);
+        return res.status(404).json({ error: "Account not found" });
+      }
+
+      clearSession(res);
+      res.clearCookie("nexcloud_csrf", {
+        secure,
+        sameSite: "strict",
+        path: "/"
+      });
+      return res.status(204).end();
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.post("/auth/logout", requireOrigin, requireCsrf, async (req, res, next) => {
     try {
       const token = req.cookies?.[cookieName];
