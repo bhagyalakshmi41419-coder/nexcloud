@@ -21,6 +21,7 @@ function makeApp() {
   const auth = createAuthRouter({ pool, env });
   app.use("/api", auth.router);
   app.get("/protected", auth.requireAuth, (_req, res) => res.json({ ok: true }));
+  app.post("/protected-write", auth.requireOrigin, (_req, res) => res.sendStatus(204));
   return app;
 }
 
@@ -47,4 +48,12 @@ test("auth router refuses to start without a strong CSRF secret", () => {
     () => createAuthRouter({ pool: { query: async () => ({ rows: [] }) }, env: { ...env, CSRF_SECRET: "short" } }),
     /CSRF_SECRET/
   );
+});
+
+
+test("state-changing routes reject a mismatched origin", async () => {
+  await request(makeApp())
+    .post("/protected-write")
+    .set("Origin", "https://unexpected.example")
+    .expect(403);
 });
