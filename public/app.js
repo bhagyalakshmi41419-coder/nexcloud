@@ -101,6 +101,29 @@ $("#new-project").addEventListener("click", openProjectDialog);
 $("#new-project-top").addEventListener("click", openProjectDialog);
 $("#close-dialog").addEventListener("click", () => $("#project-dialog").close());
 $("#cancel-project").addEventListener("click", () => $("#project-dialog").close());
+$("#delete-account-button").addEventListener("click", async () => {
+  const confirmation = window.prompt("This permanently deletes your NexCloud account and projects. Type DELETE to confirm.");
+  if (confirmation !== "DELETE") {
+    if (confirmation !== null) showNotice("Account deletion cancelled. Type DELETE exactly to confirm.", true);
+    return;
+  }
+  const button = $("#delete-account-button");
+  button.disabled = true;
+  button.textContent = "Deleting…";
+  try {
+    await api("/api/auth/account", "DELETE");
+    state.csrf = "";
+    setSignedIn(null);
+    await refreshCsrf();
+    switchView("overview");
+    showNotice("Your NexCloud account and associated workspace data have been deleted.");
+  } catch (error) {
+    showNotice(error.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Delete account";
+  }
+});
 $("#logout-button").addEventListener("click", async () => {
   try {
     await api("/api/auth/logout", "POST");
