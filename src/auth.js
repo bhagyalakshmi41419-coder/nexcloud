@@ -134,7 +134,7 @@ export function createAuthRouter({ pool, env = process.env }) {
     res.json({ csrfToken: token });
   });
 
-  router.post("/register", requireOrigin, requireCsrf, async (req, res, next) => {
+  router.post("/auth/register", requireOrigin, requireCsrf, async (req, res, next) => {
     try {
       const parsed = credentialsSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -170,7 +170,7 @@ export function createAuthRouter({ pool, env = process.env }) {
     }
   });
 
-  router.post("/login", requireOrigin, requireCsrf, async (req, res, next) => {
+  router.post("/auth/login", requireOrigin, requireCsrf, async (req, res, next) => {
     try {
       const parsed = credentialsSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: "Invalid email or password" });
@@ -201,11 +201,11 @@ export function createAuthRouter({ pool, env = process.env }) {
     }
   });
 
-  router.get("/me", requireAuth, (req, res) => {
+  router.get("/auth/me", requireAuth, (req, res) => {
     res.json({ user: req.user });
   });
 
-  router.post("/logout", requireOrigin, requireCsrf, async (req, res, next) => {
+  router.post("/auth/logout", requireOrigin, requireCsrf, async (req, res, next) => {
     try {
       const token = req.cookies?.[cookieName];
       if (token) {
@@ -218,5 +218,5 @@ export function createAuthRouter({ pool, env = process.env }) {
     }
   });
 
-  return { router, requireAuth };
+  return { router, requireAuth, requireCsrf };
 }
