@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="NexCloud — a free-first cloud workspace for developers.">
+  <title>NexCloud — Cloud workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="NexCloud home"><span class="brand-mark">N</span><span>Nex<span class="brand-light">Cloud</span><small>BY NEXLABS</small></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="overview"><span>◫</span> Overview</button>
+        <button class="nav-link" data-view="projects"><span>▦</span> Projects</button>
+        <button class="nav-link" data-view="deployments"><span>⇧</span> Deployments <i>SOON</i></button>
+        <button class="nav-link" data-view="services"><span>◈</span> Cloud services</button>
+      </nav>
+      <div class="workspace-label services-label">PLATFORM</div>
+      <div class="service-nav">
+        <div><span class="service-dot cyan"></span>NexDNS <small>Planned</small></div>
+        <div><span class="service-dot purple"></span>NexCDN <small>Planned</small></div>
+        <div><span class="service-dot green"></span>NexShield <small>Planned</small></div>
+        <div><span class="service-dot orange"></span>NexStorage <small>Planned</small></div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="status-line"><span class="live-dot"></span> Control plane foundation</div>
+        <div class="user-mini"><span class="avatar" id="avatar">G</span><span><b id="side-email">Guest workspace</b><small id="side-state">Not signed in</small></span></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menu-toggle" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumbs">NexCloud <span>/</span> <b id="crumb">Overview</b></div>
+        <div class="top-actions"><span class="env-pill">EARLY ACCESS</span><button class="icon-button" id="account-button" aria-label="Account">◎</button></div>
+      </header>
+      <div class="content">
+        <section class="welcome-row">
+          <div><div class="eyebrow">YOUR CLOUD, ONE WORKSPACE</div><h1 id="page-title">Build something <em>brilliant.</em></h1><p id="page-subtitle">A simple starting point for managing your cloud projects.</p></div>
+          <button class="primary-button" id="new-project-top">＋ New project</button>
+        </section>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <section id="auth-panel" class="auth-card">
+          <div class="auth-copy"><span class="eyebrow">GET STARTED</span><h2>Your workspace starts here.</h2><p>Create an account or sign in to manage your projects. Accounts are currently in early development and are not email-verified.</p></div>
+          <form id="auth-form" class="auth-form">
+            <div class="auth-tabs"><button type="button" class="auth-tab selected" data-mode="login">Sign in</button><button type="button" class="auth-tab" data-mode="register">Create account</button></div>
+            <label>Email address<input type="email" id="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+            <label>Password<input type="password" id="password" autocomplete="current-password" required minlength="12" maxlength="128" placeholder="At least 12 characters"></label>
+            <button class="primary-button full" type="submit" id="auth-submit">Sign in</button>
+            <p class="form-hint">Use a unique password. Email verification and password recovery are not available yet.</p>
+          </form>
+        </section>
+        <section id="dashboard" hidden>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-label">Projects</div><div class="stat-value" id="project-count">—</div><div class="stat-foot">Your workspace projects</div><span class="stat-icon">▦</span></article>
+            <article class="stat-card"><div class="stat-label">Deployments</div><div class="stat-value">—</div><div class="stat-foot">Deployment service not live</div><span class="stat-icon">⇧</span></article>
+            <article class="stat-card"><div class="stat-label">Cloud usage</div><div class="stat-value">—</div><div class="stat-foot">Usage metering not connected</div><span class="stat-icon">◌</span></article>
+          </div>
+          <div class="section-heading"><div><h2>Recent projects</h2><p>Projects you have created in NexCloud.</p></div><button class="text-button" data-view="projects">View all →</button></div>
+          <div id="recent-projects" class="project-grid"></div>
+          <div class="info-banner"><span class="info-symbol">✳</span><div><b>We're building the foundations.</b><p>DNS, CDN, storage, security and deployment integrations are not active yet. No infrastructure is provisioned by this preview.</p></div></div>
+        </section>
+        <section id="view-projects" class="view-panel" hidden><div class="section-heading"><div><h2>Your projects</h2><p>Keep your cloud work organised.</p></div><button class="primary-button" id="new-project">＋ New project</button></div><div id="all-projects" class="project-grid"></div></section>
+        <section id="view-deployments" class="view-panel" hidden><div class="empty-state"><div class="empty-icon">⇧</div><h2>Deployments are coming soon</h2><p>NexDeploy is planned. This preview does not publish websites or run deployment jobs yet.</p><span class="coming-pill">IN DEVELOPMENT</span></div></section>
+        <section id="view-services" class="view-panel" hidden><div class="section-heading"><div><h2>Cloud services</h2><p>Our planned modules and their current availability.</p></div></div><div class="services-grid">
+          <article class="service-card"><span class="service-icon cyan-bg">⌘</span><h3>NexDNS</h3><p>DNS zones and record management through connected providers.</p><span class="coming-pill">PLANNED</span></article>
+          <article class="service-card"><span class="service-icon purple-bg">◉</span><h3>NexCDN</h3><p>Content delivery and caching controls using provider integrations.</p><span class="coming-pill">PLANNED</span></article>
+          <article class="service-card"><span class="service-icon green-bg">⬡</span><h3>NexShield</h3><p>Security settings, access controls and audit visibility.</p><span class="coming-pill">PLANNED</span></article>
+          <article class="service-card"><span class="service-icon orange-bg">▤</span><h3>NexStorage</h3><p>Object storage connections and usage visibility.</p><span class="coming-pill">PLANNED</span></article>
+          <article class="service-card"><span class="service-icon blue-bg">↗</span><h3>NexPages</h3><p>Website hosting and deployment management.</p><span class="coming-pill">PLANNED</span></article>
+          <article class="service-card"><span class="service-icon pink-bg">⌁</span><h3>NexWorkers</h3><p>Serverless workload management.</p><span class="coming-pill">PLANNED</span></article>
+        </div></section>
+        <section id="view-account" class="view-panel" hidden><div class="section-heading"><div><h2>Account</h2><p>Your NexCloud workspace identity.</p></div></div><div class="account-card"><div class="account-row"><span class="account-label">Signed in as</span><b id="account-email">—</b></div><div class="account-row"><span class="account-label">Account status</span><span class="coming-pill">EARLY ACCESS · UNVERIFIED</span></div><div class="account-row"><span class="account-label">Session</span><span>Secure, time-limited session</span></div><button class="secondary-button" id="logout-button">Sign out</button></div></section>
+        <footer><span>© 2026 NexLabs · NexCloud</span><span>Built for the next generation of builders.</span></footer>
+      </div>
+    </main>
+  </div>
+  <dialog id="project-dialog"><form id="project-form" method="dialog"><div class="dialog-head"><div><span class="eyebrow">WORKSPACE</span><h2>Create a project</h2></div><button type="button" class="close-button" id="close-dialog" aria-label="Close">×</button></div><label>Project name<input id="project-name" required maxlength="80" placeholder="My first project"></label><label>Description <span class="optional">(optional)</span><textarea id="project-description" maxlength="500" rows="3" placeholder="What are you building?"></textarea></label><div class="dialog-actions"><button type="button" class="secondary-button" id="cancel-project">Cancel</button><button class="primary-button" type="submit">Create project</button></div></form></dialog>
+</body>
+</html>
