@@ -57,3 +57,33 @@ test("state-changing routes reject a mismatched origin", async () => {
     .set("Origin", "https://unexpected.example")
     .expect(403);
 });
+
+
+test("session cookie uses the 24-hour absolute session lifetime", async () => {
+  const pool = {
+    query: async (sql) => {
+      if (sql.includes("INSERT INTO users")) {
+        return { rows: [{ id: "user-1", email: "student@example.com" }] };
+      }
+      return { rows: [] };
+    }
+  };
+  const app = express();
+  app.use(express.json());
+  app.use(cookieParser());
+  const auth = createAuthRouter({ pool, env });
+  app.use("/api", auth.router);
+
+  const agent = request.agent(app);
+  const csrf = await agent.get("/api/csrf").expect(200);
+  const response = await agent
+    .post("/api/auth/register")
+    .set("Origin", env.APP_ORIGIN)
+    .set("x-csrf-token", csrf.body.csrfToken)
+    .send({ email: "student@example.com", password: "a-long-test-password" })
+    .expect(201);
+
+  const sessionCookie = response.headers["set-cookie"].find(value => value.startsWith("nexcloud_session="));
+  assert.ok(sessionCookie);
+  assert.match(sessionCookie, /Max-Age=86400/);
+});
