@@ -16,7 +16,7 @@ Status: preview-hosting preparation. This document does not claim that NexCloud 
 Use a simple hybrid architecture that preserves the tested Express/PostgreSQL application:
 
 1. **Application and frontend:** one Render Node.js web service. Express already serves the dashboard from `public/` and the API from `/api`, avoiding a cross-origin browser setup.
-2. **Database:** Neon Postgres Free, using the existing `schema.sql` and `DATABASE_URL`.
+2. **Database:** Neon Postgres Free, using the existing `schema.sql` and `DATABASE_URL`. Choose AWS Asia Pacific (Singapore), `aws-ap-southeast-1`, for both Neon and Render to keep the app and database in the same nearby region.
 3. **Edge/DNS:** Cloudflare remains the planned DNS/CDN/security provider once a domain is available and intentionally configured. No domain is required for the initial Render preview URL.
 4. **Files:** no user-upload feature is enabled yet. Evaluate object storage only when an actual upload workflow is implemented.
 5. **Deployment type:** preview only. Render Free services can sleep when idle and are not intended for production; Neon Free compute scales to zero and has usage limits.
@@ -31,7 +31,9 @@ This approach avoids a risky rewrite of authentication and database code just to
 
 Official references:
 - Render Free instances: https://render.com/docs/free
-- Render Node.js hosting: https://render.com/hosting/nodejs
+- Render web services: https://render.com/docs/web-services
+- Render default environment variables: https://render.com/docs/environment-variables
+- Render Blueprints: https://render.com/docs/infrastructure-as-code
 - Neon plans and limits: https://neon.com/docs/introduction/plans
 - Cloudflare DNS: https://developers.cloudflare.com/dns/
 - Cloudflare CDN: https://developers.cloudflare.com/cache/
@@ -42,7 +44,7 @@ The repository includes a `render.yaml` blueprint for the Node.js service. Deplo
 
 Set these values in the hosting provider's environment settings, never in Git:
 - `DATABASE_URL`: Neon Postgres connection string with SSL enabled.
-- `APP_ORIGIN`: exact deployed application origin, including `https://` and no trailing slash.
+- `APP_ORIGIN`: optional on Render because the app safely falls back to Render's generated `RENDER_EXTERNAL_URL`; if a custom domain is added later, set this to that exact HTTPS origin with no trailing slash.
 - `CSRF_SECRET`: generate a unique random secret of at least 32 characters; use the provider's secret manager.
 - `SESSION_COOKIE_NAME`: can retain the example value.
 
