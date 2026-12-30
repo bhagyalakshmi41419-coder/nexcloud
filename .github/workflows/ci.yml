@@ -13,5 +13,5 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: node --check src/server.js && node --check src/auth.js && node --check public/app.js
+      - run: node --check src/server.js && node --check src/auth.js && node --check src/config.js && node --check public/app.js
       - run: npm test
