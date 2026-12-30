@@ -65,7 +65,9 @@ export function createAuthRouter({ pool, env = process.env }) {
   function issueSession(res, token) {
     res.cookie(cookieName, token, {
       ...cookieBase,
-      maxAge: 2 * 60 * 60 * 1000
+      // Keep the browser cookie for the same 24-hour absolute lifetime as the DB session.
+      // The server still enforces the shorter, sliding 2-hour idle expiry on every request.
+      maxAge: 24 * 60 * 60 * 1000
     });
   }
 
