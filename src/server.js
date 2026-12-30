@@ -7,6 +7,7 @@ import pg from "pg";
 
 const { Pool } = pg;
 const app = express();
+import { createAuthRouter } from "./auth.js";
 const port = Number(process.env.PORT || 4000);
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -33,6 +34,9 @@ app.use("/api", rateLimit({
   legacyHeaders: false
 }));
 
+const auth = createAuthRouter({ pool, env: process.env });
+app.use("/api", auth.router);
+
 app.get("/api/health", async (_req, res) => {
   try {
     await pool.query("SELECT 1");
@@ -47,6 +51,44 @@ app.get("/api/health", async (_req, res) => {
       service: "nexcloud-api",
       database: "unavailable"
     });
+  }
+});
+
+app.get("/api/projects", auth.requireAuth, async (req, res, next) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, name, description, created_at
+       FROM projects WHERE user_id = $1
+       ORDER BY created_at DESC LIMIT 100`,
+      [req.user.id]
+    );
+    res.json({ projects: result.rows });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/projects", auth.requireAuth, auth.requireCsrf, async (req, res, next) => {
+  try {
+    const { z } = await import("zod");
+    const parsed = z.object({
+      name: z.string().trim().min(1).max(80),
+      description: z.string().trim().max(500).default("")
+    }).strict().safeParse(req.body);
+
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Invalid project details" });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO projects (user_id, name, description)
+       VALUES ($1, $2, $3)
+       RETURNING id, name, description, created_at`,
+      [req.user.id, parsed.data.name, parsed.data.description]
+    );
+    res.status(201).json({ project: result.rows[0] });
+  } catch (error) {
+    next(error);
   }
 });
 
