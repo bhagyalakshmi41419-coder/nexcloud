@@ -92,8 +92,10 @@ app.post("/api/projects", auth.requireAuth, auth.requireCsrf, async (req, res, n
   }
 });
 
+app.use(express.static("public", { index: "index.html", etag: true, maxAge: isProduction ? "1h" : 0 }));
+
 app.get("/", (_req, res) => {
-  res.type("text").send("NexCloud API foundation");
+  res.status(404).type("text").send("NexCloud page not found");
 });
 
 app.use((err, _req, res, _next) => {
