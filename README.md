@@ -38,8 +38,10 @@ Requirements: Node.js 20+ and PostgreSQL.
 2. Set DATABASE_URL to a local PostgreSQL database.
 3. Install dependencies with npm install.
 4. Apply the schema with psql "$DATABASE_URL" -f schema.sql.
-5. Start the server with npm run dev.
-6. Check GET /api/health.
+5. Set CSRF_SECRET to a random value of at least 32 characters.
+6. Start the server with npm run dev.
+7. Check GET /api/health.
+8. Run the automated tests with npm test.
 
 ## Security principles
 
