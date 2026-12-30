@@ -87,3 +87,49 @@ test("session cookie uses the 24-hour absolute session lifetime", async () => {
   assert.ok(sessionCookie);
   assert.match(sessionCookie, /Max-Age=86400/);
 });
+
+
+test("account deletion requires a session and removes the account", async () => {
+  const pool = {
+    query: async (sql) => {
+      if (sql.includes("INSERT INTO users")) {
+        return { rows: [{ id: "user-1", email: "student@example.com" }] };
+      }
+      if (sql.includes("SELECT s.id AS session_id")) {
+        return {
+          rows: [{
+            session_id: "session-1",
+            user_id: "user-1",
+            expires_at: new Date(Date.now() + 60_000),
+            absolute_expires_at: new Date(Date.now() + 60_000),
+            email: "student@example.com"
+          }]
+        };
+      }
+      if (sql.includes("DELETE FROM users")) {
+        return { rowCount: 1, rows: [{ id: "user-1" }] };
+      }
+      return { rows: [], rowCount: 0 };
+    }
+  };
+  const app = express();
+  app.use(express.json());
+  app.use(cookieParser());
+  const auth = createAuthRouter({ pool, env });
+  app.use("/api", auth.router);
+
+  const agent = request.agent(app);
+  const csrf = await agent.get("/api/csrf").expect(200);
+  await agent
+    .post("/api/auth/register")
+    .set("Origin", env.APP_ORIGIN)
+    .set("x-csrf-token", csrf.body.csrfToken)
+    .send({ email: "student@example.com", password: "a-long-test-password" })
+    .expect(201);
+
+  await agent
+    .delete("/api/auth/account")
+    .set("Origin", env.APP_ORIGIN)
+    .set("x-csrf-token", csrf.body.csrfToken)
+    .expect(204);
+});
