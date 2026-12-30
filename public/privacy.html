@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>Privacy notice — NexCloud</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .policy{max-width:820px;margin:48px auto;padding:0 24px 60px;color:#dce6f5}
+    .policy h1,.policy h2{font-family:"Space Grotesk",sans-serif}
+    .policy h1{font-size:34px;margin:10px 0}
+    .policy h2{font-size:18px;margin:28px 0 8px}
+    .policy p,.policy li{color:#9eacc0;font-size:13px;line-height:1.8}
+    .policy a{color:#80d6e2}
+    .policy-note{padding:14px;border:1px solid #67502b;background:#2c2518;border-radius:9px;color:#f1d39a;font-size:12px;line-height:1.7}
+  </style>
+</head>
+<body>
+  <main class="policy">
+    <a href="/" class="brand"><span class="brand-mark">N</span><span>Nex<span class="brand-light">Cloud</span><small>BY NEXLABS</small></span></a>
+    <div class="eyebrow" style="margin-top:38px">PRIVACY</div>
+    <h1>Privacy notice</h1>
+    <p>Last updated: 30 December 2026</p>
+    <div class="policy-note">This is a draft notice for the NexCloud early-access preview, not a legal compliance certification. The service is under development. A responsible adult and qualified legal reviewer must review and complete the operator and contact details before public launch.</div>
+
+    <h2>1. Information the preview handles</h2>
+    <p>If you create an account, NexCloud currently processes the email address you provide, a password hash (not your plain-text password), account and session identifiers, session expiry and activity timestamps, and the projects and descriptions you create. The database schema also supports provider-connection metadata, encrypted provider credentials, usage events, deployment events and security audit records; these features are not all active in the current preview.</p>
+
+    <h2>2. How information is used</h2>
+    <p>Information is used to create and authenticate accounts, maintain sessions, display and protect your projects, operate the service, investigate security issues and, if enabled later, provide cloud integrations and usage reporting. Do not enter confidential, financial, health or other sensitive information into project descriptions.</p>
+
+    <h2>3. Passwords and account security</h2>
+    <p>Passwords are hashed using Argon2id. Session tokens are generated randomly and stored in the database as hashes. Browser session cookies are HttpOnly and use SameSite protections; production cookies are Secure. No online service can promise perfect security. Email verification and password-reset features are not currently available.</p>
+
+    <h2>4. Service providers</h2>
+    <p>NexCloud is designed to use third-party hosting, database and infrastructure providers. When the preview is deployed, those providers may process service data to host the application and database under their own terms and privacy notices. Provider integrations are not active merely because a module appears in the dashboard. This notice must be updated with the actual providers and links before public launch.</p>
+
+    <h2>5. Retention and deletion</h2>
+    <p>You can request account deletion from the Account section when signed in. The account-deletion endpoint removes the user record and associated sessions, projects, provider connections, usage events and deployment events through database relationships. Security audit records are retained without the deleted account's user ID, as required by the current database design. Backups and provider-side records may have separate retention periods and must be addressed in the final published policy.</p>
+
+    <h2>6. Cookies and sessions</h2>
+    <p>NexCloud uses essential cookies for authentication and cross-site request protection. The current session has a maximum lifetime of 24 hours and an idle timeout of 2 hours. Signing out clears the session cookies.</p>
+
+    <h2>7. Children's privacy and supervision</h2>
+    <p>NexCloud is an early-stage developer preview, not a service intended to collect personal information from children. Anyone under the age required by applicable law to consent to online services must not create an account without the involvement and permission of a parent or guardian. The operator must establish an age-appropriate access policy before public launch.</p>
+
+    <h2>8. Changes and contact</h2>
+    <p>This draft may change as the service develops. Before public launch, the operator must add the legal entity or responsible operator name, a monitored privacy contact address, applicable jurisdiction details, provider disclosures and a process for privacy requests.</p>
+    <p><a href="/">← Back to NexCloud</a></p>
+  </main>
+</body>
+</html>
