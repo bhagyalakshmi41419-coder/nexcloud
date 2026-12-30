@@ -28,7 +28,7 @@ NexCloud begins as a hybrid control plane that connects to established infrastru
 
 ## Development status
 
-This repository contains the initial backend and database foundation. Features are not production-ready until implemented, tested, reviewed, and deployed. Provider integrations require user-authorized accounts and appropriately scoped API tokens.
+The repository now includes a responsive dashboard connected to the account and project APIs. The dashboard supports sign-in, account creation, session status, sign-out, and user-owned projects. DNS, CDN, storage, security, hosting and deployment integrations remain planned and are not active. Features are not production-ready until implemented, tested, reviewed, and deployed. Provider integrations require user-authorized accounts and appropriately scoped API tokens.
 
 ## Local setup
 
