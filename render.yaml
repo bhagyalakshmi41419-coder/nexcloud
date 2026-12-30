@@ -17,3 +17,5 @@ services:
         generateValue: true
       - key: SESSION_COOKIE_NAME
         value: nexcloud_session
+      - key: TRUST_PROXY_HOPS
+        value: "1"
