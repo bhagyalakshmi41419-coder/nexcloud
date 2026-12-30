@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import pg from "pg";
 import { z } from "zod";
+import { resolveAppOrigin } from "./config.js";
 
 const { Pool } = pg;
 const app = express();
@@ -18,20 +19,7 @@ if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 
 }
 app.set("trust proxy", trustProxyHops);
 
-if (isProduction) {
-  if (!process.env.APP_ORIGIN) {
-    throw new Error("APP_ORIGIN is required in production");
-  }
-  let configuredOrigin;
-  try {
-    configuredOrigin = new URL(process.env.APP_ORIGIN);
-  } catch {
-    throw new Error("APP_ORIGIN must be a valid HTTPS origin");
-  }
-  if (configuredOrigin.protocol !== "https:" || configuredOrigin.origin !== process.env.APP_ORIGIN) {
-    throw new Error("APP_ORIGIN must be an exact HTTPS origin without a trailing slash");
-  }
-}
+const appOrigin = isProduction ? resolveAppOrigin(process.env) : process.env.APP_ORIGIN;
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is required");
@@ -56,7 +44,7 @@ app.use("/api", rateLimit({
   legacyHeaders: false
 }));
 
-const auth = createAuthRouter({ pool, env: process.env });
+const auth = createAuthRouter({ pool, env: { ...process.env, APP_ORIGIN: appOrigin } });
 app.use("/api", auth.router);
 
 app.get("/api/health", async (_req, res) => {
