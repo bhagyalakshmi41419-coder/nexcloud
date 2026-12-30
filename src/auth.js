@@ -7,6 +7,7 @@ import {
   timingSafeEqual
 } from "node:crypto";
 import { z } from "zod";
+import rateLimit from "express-rate-limit";
 
 const emailSchema = z.string().trim().email().max(254).transform(v => v.toLowerCase());
 const credentialsSchema = z.object({
@@ -45,6 +46,13 @@ export function createAuthRouter({ pool, env = process.env }) {
   }
 
   const router = Router();
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: { error: "Too many authentication attempts. Try again later." }
+  });
   const cookieName = env.SESSION_COOKIE_NAME || "nexcloud_session";
   const secure = env.NODE_ENV === "production";
   const cookieBase = {
@@ -134,7 +142,7 @@ export function createAuthRouter({ pool, env = process.env }) {
     res.json({ csrfToken: token });
   });
 
-  router.post("/auth/register", requireOrigin, requireCsrf, async (req, res, next) => {
+  router.post("/auth/register", authLimiter, requireOrigin, requireCsrf, async (req, res, next) => {
     try {
       const parsed = credentialsSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -170,7 +178,7 @@ export function createAuthRouter({ pool, env = process.env }) {
     }
   });
 
-  router.post("/auth/login", requireOrigin, requireCsrf, async (req, res, next) => {
+  router.post("/auth/login", authLimiter, requireOrigin, requireCsrf, async (req, res, next) => {
     try {
       const parsed = credentialsSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: "Invalid email or password" });
